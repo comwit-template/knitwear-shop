@@ -5,8 +5,10 @@ import { Suspense } from "react";
 import Home, {
   NewArrivals,
   NewArrivalsSkeleton,
+  Weights,
 } from "@/services/app/page/home";
 import TopLevelLayout from "@/app/(app)/(top-level)/layout";
+import { emptyStorefront } from "@/lib/storefront";
 import { product, sampleStore } from "../fixtures";
 const meta = {
   title: "쇼핑몰/홈",
@@ -19,6 +21,11 @@ const meta = {
             <NewArrivals />
           </Suspense>
         }
+        weights={
+          <Suspense fallback={null}>
+            <Weights />
+          </Suspense>
+        }
       />
     </TopLevelLayout>
   ),
@@ -29,14 +36,14 @@ export const Sample: Story = {
   name: "견본 상점",
   parameters: { apiMock: { data: sampleStore } },
 };
-export const ProductsOnly: Story = { name: "배너 없음 · 실제 상품" };
+export const ProductsOnly: Story = { name: "띠 없음 · 실제 상품" };
 export const ManagedCollection: Story = {
   name: "관리자 진열",
   parameters: {
     apiMock: {
       data: {
         storefront: {
-          banners: [],
+          ...emptyStorefront(),
           collections: [
             { title: "관리자가 등록한 진열", productIds: [product.id] },
           ],
@@ -59,6 +66,7 @@ function exampleBanner(alt: string, color: string, href: string) {
   return {
     alt,
     href,
+    productIds: [product.id],
     enabled: true,
     image: {
       url: "data:image/svg+xml," + encodeURIComponent(svg),
@@ -68,11 +76,12 @@ function exampleBanner(alt: string, color: string, href: string) {
   };
 }
 export const ManagedBanners: Story = {
-  name: "관리자 배너 순서와 노출",
+  name: "띠 순서와 노출, 펼치기",
   parameters: {
     apiMock: {
       data: {
         storefront: {
+          ...emptyStorefront(),
           banners: [
             exampleBanner("첫 배너", "#354a63", "/products"),
             {
@@ -88,15 +97,19 @@ export const ManagedBanners: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const region = within(
-      await canvas.findByRole("region", { name: "스토어 배너" }),
+    const region = within(await canvas.findByRole("region", { name: "실 색" }));
+    // 꺼 둔 띠는 나오지 않는다.
+    await expect(region.getAllByRole("button")).toHaveLength(2);
+    const strip = region.getByRole("button", { name: "두 번째 배너" });
+    await userEvent.click(strip);
+    await expect(strip).toHaveAttribute("aria-expanded", "true");
+    await expect(region.getByRole("link")).toHaveAttribute(
+      "href",
+      "/products/" + product.id,
     );
-    await expect(region.getAllByRole("img")).toHaveLength(2);
-    await expect(region.queryByAltText("비공개 배너")).toBeNull();
-    await userEvent.click(region.getByRole("button", { name: "다음 배너" }));
-    await expect(await region.findByText("2 / 2")).toBeVisible();
+    // 펼친 띠의 상품이 아래 줄에 나온다.
     await expect(
-      region.getByRole("link", { name: "두 번째 배너" }),
-    ).toHaveAttribute("href", "/products/" + product.id);
+      await canvas.findByRole("region", { name: "두 번째 배너 니트" }),
+    ).toHaveTextContent(product.name);
   },
 };

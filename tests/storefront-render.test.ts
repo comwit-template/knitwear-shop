@@ -6,6 +6,9 @@ const state = vi.hoisted(() => ({
   home: {
     name: "Shop",
     banners: [],
+    shelf: [],
+    stories: [],
+    looks: [],
     collections: [],
     categories: [],
   } as StorefrontView,
@@ -23,9 +26,13 @@ it("puts administrator banners before the real shopping content and omits the ba
         image: { url: "/test-banner.webp", width: 1200, height: 600 },
         alt: "Registered banner",
         href: "/products",
+        productIds: [],
         enabled: true,
       },
     ],
+    shelf: [],
+    stories: [],
+    looks: [],
     collections: [],
     categories: [
       {
@@ -47,14 +54,13 @@ it("puts administrator banners before the real shopping content and omits the ba
       }),
     );
   const html = render();
-  expect(html.indexOf('aria-label="스토어 배너"')).toBeLessThan(
-    html.indexOf('aria-label="상품 카테고리"'),
+  expect(html.indexOf('aria-label="실 색"')).toBeLessThan(
+    html.indexOf('data-testid="products"'),
   );
-  expect(html).toContain('alt="Registered banner"');
-  expect(html).toContain('href="/products"');
+  expect(html).toContain('aria-label="Registered banner"');
   state.home.banners = [];
   const empty = render();
-  expect(empty).not.toContain("shop-banners");
+  expect(empty).not.toContain("tz-hero");
   expect(empty).not.toContain("<img");
   expect(empty).toContain('data-testid="products"');
 });

@@ -7,6 +7,7 @@ import { Textarea } from "@/lib/components/ui/textarea";
 import { TextField } from "@/lib/components/ui/text-field";
 import type { ProductDetail, ProductInput } from "@/lib/commerce";
 import { ImageField } from "@/services/admin/_components";
+import { YarnEditor } from "./yarn-editor";
 
 type Table = ProductDetail["table"];
 const tableToText = ({ columns, rows }: Table) =>
@@ -41,7 +42,7 @@ export function DetailEditor({
   draft: ProductInput;
   onChange(draft: ProductInput): void;
 }) {
-  const { scenes, swatches, facts, table, notice } = draft.detail;
+  const { scenes, swatches, facts, table, notice, yarn } = draft.detail;
   const [tableText, setTableText] = useState(() => tableToText(table));
   const update = (patch: Partial<ProductDetail>) =>
     onChange({ ...draft, detail: { ...draft.detail, ...patch } });
@@ -132,47 +133,69 @@ export function DetailEditor({
 
       <Group title="옵션별 색과 사진">
         {swatches.map((swatch, index) => (
-          <div key={swatch.value} className="flex flex-wrap items-center gap-2">
-            <Input
-              bare
-              type="color"
-              aria-label={`${swatch.value} 색`}
-              className="size-9 cursor-pointer rounded-control"
-              value={swatch.color ?? "#ffffff"}
-              onChange={(event) =>
-                update({
-                  swatches: replace(swatches, index, {
-                    color: event.target.value,
-                  }),
-                })
-              }
-            />
-            <span className="min-w-20 text-body">{swatch.value}</span>
-            {draft.images.map((image, photo) => (
-              <Button
-                key={image.url}
-                type="button"
-                variant="plain"
-                size="none"
-                aria-label={`${swatch.value}에 상품 이미지 ${photo + 1} 연결`}
-                aria-pressed={swatch.image === image.url}
-                className="rounded-control border-2 border-transparent opacity-50 aria-pressed:border-primary aria-pressed:opacity-100"
-                onClick={() =>
+          <div
+            key={swatch.value}
+            className="grid grid-cols-[1fr_auto_auto] items-center gap-4 border-b border-border pb-3"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                bare
+                type="color"
+                aria-label={`${swatch.value} 색`}
+                className="size-9 cursor-pointer rounded-control"
+                value={swatch.color ?? "#ffffff"}
+                onChange={(event) =>
                   update({
                     swatches: replace(swatches, index, {
-                      image:
-                        swatch.image === image.url ? undefined : image.url,
+                      color: event.target.value,
                     }),
                   })
                 }
-              >
+              />
+              <span className="min-w-20 text-body">{swatch.value}</span>
+              {draft.images.map((image, photo) => (
+                <Button
+                  key={image.url}
+                  type="button"
+                  variant="plain"
+                  size="none"
+                  aria-label={`${swatch.value}에 상품 이미지 ${photo + 1} 연결`}
+                  aria-pressed={swatch.image === image.url}
+                  className="rounded-control border-2 border-transparent opacity-50 aria-pressed:border-primary aria-pressed:opacity-100"
+                  onClick={() =>
+                    update({
+                      swatches: replace(swatches, index, {
+                        image:
+                          swatch.image === image.url ? undefined : image.url,
+                      }),
+                    })
+                  }
+                >
+                  <img
+                    src={image.thumb ?? image.url}
+                    alt=""
+                    className="size-10 rounded-control object-cover"
+                  />
+                </Button>
+              ))}
+            </div>
+            <div className="flex items-center gap-3">
+              {swatch.texture ? (
                 <img
-                  src={image.thumb ?? image.url}
-                  alt=""
-                  className="size-10 rounded-control object-cover"
+                  src={swatch.texture.thumb ?? swatch.texture.url}
+                  width={swatch.texture.width}
+                  height={swatch.texture.height}
+                  alt={`${swatch.value} 조직`}
+                  className="size-16 object-cover"
                 />
-              </Button>
-            ))}
+              ) : null}
+              <ImageField
+                label={swatch.texture ? "조직 사진 바꾸기" : "조직 사진"}
+                onImage={(texture) =>
+                  update({ swatches: replace(swatches, index, { texture }) })
+                }
+              />
+            </div>
             <IconButton
               label={`${swatch.value} 제거`}
               onClick={() => update({ swatches: without(swatches, index) })}
@@ -198,6 +221,8 @@ export function DetailEditor({
         ) : null}
         <p className="text-body-sm text-muted-foreground">
           SKU 옵션 값을 고르면 그 옵션을 선택했을 때 연결한 사진이 나옵니다.
+          조직 사진은 니트를 바로 위에서 가까이 찍은 사진이고, 실물 크기로
+          보기에 나옵니다.
         </p>
       </Group>
 
@@ -268,10 +293,16 @@ export function DetailEditor({
             value={tableText}
             onChange={(event) => {
               setTableText(event.target.value);
-              update({ table: { ...table, ...textToTable(event.target.value) } });
+              update({
+                table: { ...table, ...textToTable(event.target.value) },
+              });
             }}
           />
         </TextField>
+      </Group>
+
+      <Group title="실과 세탁">
+        <YarnEditor yarn={yarn} onChange={(yarn) => update({ yarn })} />
       </Group>
 
       <TextField label="맨 아래 안내" helperText="비우면 나오지 않습니다.">

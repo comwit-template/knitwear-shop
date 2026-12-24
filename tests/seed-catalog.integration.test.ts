@@ -78,7 +78,7 @@ async function visible(view: unknown) {
   let text = JSON.stringify(view).replaceAll(STORED, "/sample/");
   for (const [id, slug] of slugs) text = text.replaceAll(id, slug);
   return JSON.parse(text, (key, value) =>
-    ["width", "height", "createdLabel"].includes(key) ? undefined : value,
+    ["width", "height", "thumb", "createdLabel"].includes(key) ? undefined : value,
   );
 }
 const allProducts = async () =>

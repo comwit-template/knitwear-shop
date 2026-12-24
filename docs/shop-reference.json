@@ -2631,7 +2631,12 @@
       "intercepted": false
     },
     {
-      "file": "src/app/(app)/(top-level)/cart/page.tsx",
+      "file": "src/app/(app)/(top-level)/care/page.tsx",
+      "path": "/care",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/cart/page.tsx",
       "path": "/cart",
       "intercepted": false
     },
@@ -2648,6 +2653,11 @@
     {
       "file": "src/app/(app)/(entry)/login/page.tsx",
       "path": "/login",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(top-level)/looks/page.tsx",
+      "path": "/looks",
       "intercepted": false
     },
     {
@@ -2668,6 +2678,11 @@
     {
       "file": "src/app/(app)/(entry)/signup/page.tsx",
       "path": "/signup",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(top-level)/yarn/page.tsx",
+      "path": "/yarn",
       "intercepted": false
     }
   ]

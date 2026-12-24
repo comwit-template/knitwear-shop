@@ -16,16 +16,23 @@ import {
   categories as groups,
   detailNotice,
   items,
-  pictureSizes,
+  looks,
+  pictureSize,
   sections,
+  stories,
   type SampleItem,
 } from "./items";
 
 const STOCK = 20;
 const address = (file: string) => `/sample/${file}`;
 function picture(file: string): ImageAsset {
-  const [width, height] = pictureSizes[file] ?? [1000, 1000];
-  return { url: address(file), width, height };
+  const [width, height] = pictureSize(file);
+  return {
+    url: address(file),
+    width,
+    height,
+    thumb: address(file.replace(".webp", "-s.webp")),
+  };
 }
 
 const categories: CategoryView[] = groups.map(({ id, name, image }) => ({
@@ -47,9 +54,11 @@ const products: ProductView[] = items.map((item) => {
   const skus = combine(item.options).map((options, index) => {
     const key = options.map((option) => option.value).join("/");
     const available = item.soldOut?.includes(key) ? 0 : STOCK;
+    // DB 는 코드순으로 돌려주므로 두 자리로 맞춰야 옵션 순서가 견본과 같다.
+    const code = `${item.id}-${String(index + 1).padStart(2, "0")}`;
     return {
-      id: `${item.id}-${index + 1}`,
-      code: `${item.id}-${index + 1}`,
+      id: code,
+      code,
       options,
       optionLabel: formatOptions(options),
       price: item.price,
@@ -74,12 +83,14 @@ const products: ProductView[] = items.map((item) => {
         ...scene,
         image: picture(scene.image),
       })),
-      swatches: (item.swatches ?? []).map(({ image, ...swatch }) => ({
+      swatches: (item.swatches ?? []).map(({ image, texture, ...swatch }) => ({
         ...swatch,
+        ...(texture ? { texture: picture(texture) } : {}),
         ...(image ? { image: address(image) } : {}),
       })),
       facts: (item.facts ?? []).map(([name, value]) => ({ name, value })),
       table: item.table ?? { title: "", columns: [], rows: [] },
+      yarn: item.yarn ?? null,
       notice: detailNotice,
     },
     skus,
@@ -88,27 +99,33 @@ const products: ProductView[] = items.map((item) => {
   };
 });
 const productById = new Map(products.map((product) => [product.id, product]));
+const pick = (ids: string[]) => ids.flatMap((id) => productById.get(id) ?? []);
 
 const home: StorefrontView = {
   name: shopInfo.name,
   categories,
-  banners: banners.map(({ image, title, text, color, category, product }) => ({
+  banners: banners.map(
+    ({ image, openImage, title, products: ids, ...banner }) => ({
+      ...banner,
+      image: picture(image),
+      openImage: picture(openImage),
+      alt: `${title}색 니트`,
+      title,
+      productIds: ids,
+      enabled: true,
+    }),
+  ),
+  shelf: pick([...new Set(banners.flatMap((banner) => banner.products))]),
+  stories: stories.map((story) => ({ ...story, image: picture(story.image) })),
+  looks: looks.map(({ image, title, items }) => ({
     image: picture(image),
-    alt: title,
     title,
-    text,
-    color,
-    href: category
-      ? `/products?category=${category}`
-      : product
-        ? `/products/${product}`
-        : "/products",
-    enabled: true,
+    products: pick(items),
   })),
   collections: sections.map(({ title, image, items }) => ({
     title,
     ...(image ? { image: picture(image) } : {}),
-    products: items.flatMap((id) => productById.get(id) ?? []),
+    products: pick(items),
   })),
 };
 

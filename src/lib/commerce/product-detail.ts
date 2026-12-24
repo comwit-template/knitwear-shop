@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { imageSchema } from "./image";
+import { CARE_MARKS, YARN_WEIGHTS } from "./yarn";
 
 const cell = z.string().trim().max(40);
 
@@ -19,7 +20,7 @@ export const productDetailSchema = z.object({
     )
     .max(12)
     .default([]),
-  /** 옵션 값(예: 검정)에 붙이는 색과 사진. `value` 는 SKU 옵션 값과 같고 `image` 는 이 상품 사진 중 하나의 주소다. */
+  /** 옵션 값(예: 귀리)에 붙이는 색과 사진. `value` 는 SKU 옵션 값과 같고 `image` 는 이 상품 사진 중 하나의 주소다. */
   swatches: z
     .array(
       z.object({
@@ -29,6 +30,8 @@ export const productDetailSchema = z.object({
           .regex(/^#[0-9a-f]{6}$/i)
           .optional(),
         image: z.string().optional(),
+        /** 이 색의 조직을 가까이 찍은 사진. 실물 크기로 보기에 쓴다. */
+        texture: imageSchema.optional(),
       }),
     )
     .max(20)
@@ -51,6 +54,21 @@ export const productDetailSchema = z.object({
       rows: z.array(z.array(cell).max(8)).max(20).default([]),
     })
     .default({ title: "", columns: [], rows: [] }),
+  /** 실. 두께로 고르기, 실물 크기로 보기, 세탁 그림이 여기서 나온다. 비우면 세 가지 모두 나오지 않는다. */
+  yarn: z
+    .object({
+      weight: z.enum(YARN_WEIGHTS.map(({ id }) => id)),
+      /** 게이지처럼 두께 옆에 적는 짧은 말. */
+      gauge: cell.default(""),
+      /** 조직 사진에 담긴 실제 가로 길이(cm). 이 값으로 실물 크기를 맞춘다. */
+      widthCm: z.number().min(0.5).max(100),
+      care: z
+        .array(z.enum(CARE_MARKS.map(({ id }) => id)))
+        .max(4)
+        .default([]),
+    })
+    .nullable()
+    .default(null),
   /** 맨 아래에 작게 나오는 안내. */
   notice: z.string().trim().max(300).default(""),
 });

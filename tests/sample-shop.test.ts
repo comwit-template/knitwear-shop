@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { productDetailSchema } from "@/lib/commerce";
+import { productDetailSchema, yarnColors } from "@/lib/commerce";
 import {
   sampleCart,
   sampleCatalog,
@@ -34,8 +34,13 @@ it("links every banner, section, category and swatch to something that exists", 
     "/products",
     ...categories.map((category) => "/products?category=" + category.id),
     ...products.map((product) => "/products/" + product.id),
+    ...["/yarn", "/care"],
+    ...yarnColors(products).map(
+      ({ name }) => "/yarn?color=" + encodeURIComponent(name),
+    ),
   ];
-  for (const banner of home.banners) expect(links).toContain(banner.href);
+  for (const { href } of [...home.banners, ...home.stories])
+    expect(links).toContain(href);
   for (const section of home.collections)
     expect(section.products.length).toBeGreaterThan(0);
   for (const category of categories)

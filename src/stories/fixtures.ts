@@ -171,10 +171,17 @@ export const sampleStore = {
   categories: sampleData.categories,
   storefront: {
     banners: sampleData.home.banners,
-    collections: sampleData.home.collections.map(({ products, ...section }) => ({
-      ...section,
+    stories: sampleData.home.stories,
+    looks: sampleData.home.looks.map(({ products, ...look }) => ({
+      ...look,
       productIds: products.map((item) => item.id),
     })),
+    collections: sampleData.home.collections.map(
+      ({ products, ...section }) => ({
+        ...section,
+        productIds: products.map((item) => item.id),
+      }),
+    ),
   },
   cart: {},
 };

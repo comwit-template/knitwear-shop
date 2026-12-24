@@ -15,6 +15,8 @@ import {
   AdminSection,
   ImageField,
 } from "@/services/admin/_components";
+import { PhotoCardsEditor } from "./photo-cards-editor";
+import { ProductPicker } from "./product-picker";
 
 export function StorefrontEditor() {
   const state = useStorefront((s) => ({
@@ -53,6 +55,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
     actions: s.actions,
   }));
   const [section, setSection] = useState(0);
+  const [strip, setStrip] = useState<number | null>(null);
   function updateBanner(
     index: number,
     value: Partial<StorefrontInput["banners"][number]>,
@@ -90,22 +93,28 @@ function Editor({ initial }: { initial: StorefrontInput }) {
   }
   return (
     <AdminPage width="4xl">
-      <AdminSection title="홈 배너 · 진열">
+      <AdminSection title="홈 색 띠 · 진열">
         <p className="text-body text-soft-foreground">
-          위에서부터 노출합니다. 켜진 배너가 홈 첫 지면에 표시되고, 배너가
-          없으면 상품이 바로 이어집니다.
+          켜진 띠가 왼쪽부터 홈 첫 화면을 채웁니다. 띠가 없으면 상품이 바로
+          이어집니다.
         </p>
         <fieldset disabled={settings.busy || media.busy} className="space-y-6">
           <ImageField
-            label="배너 이미지 추가"
-            helperText="최대 12장. 업로드 후 설명·연결 주소를 입력하고 노출을 켜주세요."
+            label="색 띠 추가"
+            helperText="니트 조직을 가까이 찍은 세로 사진. 여덟 장이 보기 좋고 최대 12장입니다. 색 이름과 연결 주소를 적고 노출을 켜 주세요."
             disabled={draft.banners.length >= 12}
             onImage={(image) =>
               setDraft((old) => ({
                 ...old,
                 banners: [
                   ...old.banners,
-                  { image, alt: "", href: "/products", enabled: false },
+                  {
+                    image,
+                    alt: "",
+                    href: "/yarn",
+                    enabled: false,
+                    productIds: [],
+                  },
                 ],
               }))
             }
@@ -122,7 +131,61 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 alt={banner.alt}
                 className="max-h-48 w-full object-contain"
               />
-              <TextField label={`배너 ${index + 1} 설명`} required>
+              <div className="flex items-end gap-3">
+                {banner.mobileImage && (
+                  <img
+                    src={banner.mobileImage.thumb ?? banner.mobileImage.url}
+                    width={banner.mobileImage.width}
+                    height={banner.mobileImage.height}
+                    alt={`띠 ${index + 1} 휴대폰 사진`}
+                    className="h-28 w-auto"
+                  />
+                )}
+                {banner.openImage && (
+                  <img
+                    src={banner.openImage.thumb ?? banner.openImage.url}
+                    width={banner.openImage.width}
+                    height={banner.openImage.height}
+                    alt={`띠 ${index + 1} 펼친 사진`}
+                    className="h-28 w-auto"
+                  />
+                )}
+                <ImageField
+                  label="펼친 사진"
+                  helperText="그 색 니트를 입은 4:5 사진입니다. 비우면 조직만 넓어집니다."
+                  onImage={(openImage) => updateBanner(index, { openImage })}
+                />
+                {banner.openImage && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      updateBanner(index, { openImage: undefined })
+                    }
+                  >
+                    펼친 사진 제거
+                  </Button>
+                )}
+                <ImageField
+                  label="휴대폰 사진"
+                  helperText="휴대폰에서 펼쳤을 때 쓰는 1:2 세로 사진입니다. 비우면 펼친 사진을 가운데에 맞춰 자릅니다."
+                  onImage={(mobileImage) =>
+                    updateBanner(index, { mobileImage })
+                  }
+                />
+                {banner.mobileImage && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      updateBanner(index, { mobileImage: undefined })
+                    }
+                  >
+                    휴대폰 사진 제거
+                  </Button>
+                )}
+              </div>
+              <TextField label={`띠 ${index + 1} 설명`} required>
                 <Input
                   value={banner.alt}
                   onChange={(event) =>
@@ -131,8 +194,8 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 />
               </TextField>
               <TextField
-                label="제목"
-                helperText="비우면 사진만 나옵니다. 글자가 들어간 사진이면 비워두세요."
+                label="색 이름"
+                helperText="상품의 색 옵션과 같게 적으면 아래 상품이 그 색으로 나옵니다."
               >
                 <Input
                   value={banner.title ?? ""}
@@ -142,7 +205,10 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   }
                 />
               </TextField>
-              <TextField label="짧은 설명">
+              <TextField
+                label="작은 이름"
+                helperText="색 이름 아래에 영문처럼 작게 나옵니다."
+              >
                 <Input
                   value={banner.text ?? ""}
                   maxLength={120}
@@ -151,18 +217,22 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   }
                 />
               </TextField>
-              <TextField label="바탕색">
+              <TextField label="실 색">
                 <Input
                   bare
                   type="color"
                   className="size-9 cursor-pointer rounded-control"
-                  value={banner.color ?? "#f3f3f3"}
+                  value={banner.color ?? "#808080"}
                   onChange={(event) =>
                     updateBanner(index, { color: event.target.value })
                   }
                 />
               </TextField>
-              <TextField label="연결 주소" required>
+              <TextField
+                label="연결 주소"
+                helperText="실로 고르기에서 이 색을 열려면 /yarn?color=색이름, 띄어쓰기는 + 로 적습니다."
+                required
+              >
                 <Input
                   value={banner.href}
                   onChange={(event) =>
@@ -179,6 +249,22 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 />
                 홈에 노출
               </label>
+              <Button
+                size="sm"
+                variant="outline"
+                aria-pressed={strip === index}
+                onClick={() => setStrip(strip === index ? null : index)}
+              >
+                상품 {banner.productIds.length}개 고르기
+              </Button>
+              {strip === index && (
+                <ProductPicker
+                  title={banner.title || `띠 ${index + 1}`}
+                  limit={12}
+                  selected={banner.productIds}
+                  onChange={(productIds) => updateBanner(index, { productIds })}
+                />
+              )}
               <div className="flex gap-2">
                 <Button
                   disabled={index === 0}
@@ -248,7 +334,9 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => updateCollection(index, { image: undefined })}
+                    onClick={() =>
+                      updateCollection(index, { image: undefined })
+                    }
                   >
                     사진 제거
                   </Button>
@@ -300,9 +388,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() =>
-                    updateCollection(index, { productIds: [] })
-                  }
+                  onClick={() => updateCollection(index, { productIds: [] })}
                 >
                   선택 초기화
                 </Button>
@@ -368,6 +454,10 @@ function Editor({ initial }: { initial: StorefrontInput }) {
               />
             </section>
           )}
+          <PhotoCardsEditor
+            draft={draft}
+            onChange={(patch) => setDraft((old) => ({ ...old, ...patch }))}
+          />
           <Button onClick={() => void settings.actions.save(draft)}>
             홈 콘텐츠 저장
           </Button>

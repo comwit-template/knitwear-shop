@@ -31,8 +31,8 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`,
   `src/services/app/state/source.ts` picks `src/lib/sample-shop`, and the cart and
   orders stay in the visitor's browser. There is no login or payment.
-- Until then, change products, detail pages, banners and home sections in
-  `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name,
+- Until then, change products, detail pages, yarn colors and weights, home strips,
+  stories, looks and home sections in `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name,
   opening hours and business details in `src/lib/shop-info.ts`.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
@@ -43,14 +43,15 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   running on samples with no database or photo storage yet, and give this message to
   copy and fill in:
 
-  > 이 사이트를 우리 가게에 맞게 바꿔 줘.
+  > 이 사이트를 우리 브랜드에 맞게 바꿔 줘.
   >
-  > 상호:
-  > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 영업시간:
-  > 대표 상품과 가격:
-  > 배송비와 무료 배송 기준:
+  > 브랜드 이름:
+  > 파는 니트와 가격:
+  > 혼용률과 두께:
+  > 색과 치수, 실측:
+  > 세탁법:
+  > 배송비와 출고일:
+  > 사업자 정보와 통신판매업 신고번호:
   > 원하는 색이나 분위기:
   >
   > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
@@ -62,13 +63,6 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - "DB 연동해줘", "스토리지 연동해줘", or a request to edit products in the admin, start
   selling or take orders mean the same skill from its connect step, with the sample as it is.
 - Never add a second sample path or connect sample orders to payment.
-
-## First shop request
-
-For the first storefront request in a generated project, use the `shop-setup` skill
-while it is installed. It selects a brand reference, preserves commerce/admin
-behavior, shapes the sample shop and removes only its own bootstrap files
-after successful checks. Do not run that one-time cleanup in this source repository.
 
 ## Development Flow
 
@@ -278,9 +272,21 @@ first-time app setup again. Preserve checkout's layout and payment widget lifecy
 when extending navigation. No migration in `migrations/` is applied by the template;
 `open-shop` applies them once the user has agreed.
 
+The home opens with color strips (`src/services/app/page/home/strips.tsx`). Each banner is one
+strip: `image` is the knit up close, `openImage` the 4:5 photo of someone wearing it,
+`mobileImage` an optional narrower one for phones, `title` the color name and `productIds` the
+knits shown below while the strip is open. The title must equal the color option value, since
+the cards and the detail page open in that color.
+
+"실로 고르기" (`/yarn`, `src/lib/commerce/yarn.ts`) finds knits by `products.detail.yarn.weight`
+and by swatch name, and keeps the choice in the address. "실물 크기로 보기" (`real-size.tsx`)
+draws `swatches[].texture` at `yarn.widthCm`, the real width the photo covers; the visitor can
+fit the scale with a credit card. The washing marks are `CARE_MARKS`; a product picks four.
+Change the matching only together with `tests/yarn.test.ts`.
+
 A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): scenes,
-swatches, facts, table, notice. A home section with an `image` shows it large beside its
-products, so it also serves as a lookbook entry. Whatever a design adds to a screen must
+swatches, facts, table, yarn, notice. Looks and stories live in
+the home document (`src/lib/storefront.ts`). Whatever a design adds to a screen must
 be editable in the admin and copied by `pnpm seed:catalog`.
 
 <!-- comwit:payment-setup -->

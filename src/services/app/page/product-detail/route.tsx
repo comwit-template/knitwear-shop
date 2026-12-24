@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import ProductDetail from "./index";
 
 /**
@@ -10,5 +10,7 @@ import ProductDetail from "./index";
  */
 export function ProductDetailRoute() {
   const { id } = useParams<{ id?: string }>();
-  return <ProductDetail productId={id} />;
+  // 색 띠와 실로 고르기에서 온 손님은 고른 색 그대로 이어 본다.
+  const color = useSearchParams().get("color") ?? undefined;
+  return <ProductDetail productId={id} color={color} />;
 }

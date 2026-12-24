@@ -35,15 +35,16 @@ Run only the missing steps. Never print environment values.
    placeholder. If the shop is already live, change it in the admin instead of the
    sample files and skip to what is missing.
 2. **Ask for the blanks once.** One message with everything you still need: the blank
-   lines, legal details for the footer (대표, 사업자등록번호, 통신판매업 번호), a logo and
-   product photos if they have any, and the admin login ID and password (step 9). Do not
+   lines, legal details for the footer (대표, 사업자등록번호, 통신판매업 번호), the
+   fibre content and origin of each knit as the owner has confirmed them, a logo and photos
+   (front in each color, worn, the knit up close from straight above) if they have any, and the admin login ID and password (step 9). Do not
    ask again for what was given. If the owner says to decide or leaves something open,
    keep the sample there and list it at the end. Keep working on what is already known.
 3. **Fit the shop to the business.** Change every place in the table below, then open the
-   home, the product list, one product, the cart and the order sheet at 1440px and 390px.
+   home, the product list, one product, `/yarn`, `/looks`, `/care`, the cart and the order sheet at
+   1440px and 390px. `grep -rn "Teasel\|TEASEL\|티즐" src docs/brand` must find nothing but
+   comments and font names.
    No sample name, product or placeholder may remain where the owner gave a real one.
-   While `shop-setup` is still installed and the owner asked for a look, shape the
-   screens with that skill first and return here.
 4. **Say what will happen.** A database and a public photo storage will be created, the
    shop copied in, and the site switched to the real shop at the end. The setup message or
    a request to connect is the approval for the remaining steps, migration included: go
@@ -78,14 +79,22 @@ certifications, origins or ingredients; leave out what is unknown and list it at
 
 | What | Where |
 | --- | --- |
-| Name, one-line intro, contact, address, opening hours, business numbers | `src/lib/shop-info.ts`. Header, footer, app name and tab titles follow it. |
-| Categories, products, options, prices, detail pages, banners, home sections | `src/lib/sample-shop/items.ts`. Replace the sample products; do not mix them with real ones. A banner's `color` matches the edge of its photo. |
+| Name, one-line intro, contact, address, opening hours, business numbers | `src/lib/shop-info.ts`. The wordmark, footer, app name, tab titles and share text follow it. |
+| Knits, prices, colors, sizes, stock | `items` in `src/lib/sample-shop/items.ts`. Replace the sample knits; do not mix them with real ones. A sold-out color or size goes in `soldOut`. |
+| Yarn colors | `yarnColors` in `items.ts`. The name is the color option, the strip title and the choice in "실로 고르기", so it must be the same everywhere; `id` is only used in photo file names. |
+| Thickness | `TEXTURE` in `items.ts`: `weight` (`thin`, `mid`, `thick`), `gauge`, and `widthCm`, the real width of the knit that the close-up photo covers. "실물 크기로 보기" draws the photo at that width, so ask the owner how wide the photographed piece was. |
+| Measurements | `sizes` and `measures` (cm) of each knit |
+| Fibre content and origin | `fiber` and `TO_CONFIRM` in `knit()`. Remove "(견본)" only after the owner confirmed the value. Never write 캐시미어, 울 or a country on your own. |
+| Washing | `CARE` in `items.ts` picks four marks per thickness; names and sentences are `CARE_MARKS` in `src/lib/commerce/yarn.ts`. Follow the care label the owner gave. Never promise that a knit will not pill or shrink. |
+| Categories | `categories` in `items.ts` |
+| Home strips, stories, looks, home sections | `banners`, `stories`, `looks`, `sections` in `items.ts`. Strips are built from `yarnColors`; eight fill the first screen best, with the dark colors in the middle where the large name stands. They point at product ids, so change them with the products. |
 | Shipping fee and free-shipping threshold | `SHIPPING_FEE` and `FREE_SHIPPING_FROM` in `src/lib/sample-shop/visitor.ts` now, the two `SHOP_` settings in step 8 once live |
-| Page titles and words such as 상품 | `storefrontText` in `src/lib/ui-text.ts`, bottom tab names in `src/services/app/page/layout/app-tabs.ts` |
-| Colors | The project theme `:root` at the top of `src/app/globals.css` (`--brand`, `--brand-strong`), `themeColor` in `src/lib/pwa/config.ts`. Keep text contrast at 4.5:1 or more. |
-| Photos | `public/sample/`. Use the owner's photos and set the size of any that is not square in `pictureSizes`. Without photos, keep the sample ones that still fit and give the owner the list of what to replace. |
+| Dispatch day | A line in `facts` of `knit()`, only when the owner gave it |
+| Menu, page titles and words such as 니트, 룩, 관리법 | `storefrontText` in `src/lib/ui-text.ts`, bottom tabs in `src/services/app/page/layout/app-tabs.ts`, `title` in `src/lib/seo/site-config.ts` |
+| Colors | "TEASEL 테마" `:root` in `src/app/globals.css` (`--canvas`, `--ink`, `--brand`, `--tz-table`), `backgroundColor` and `themeColor` in `src/lib/pwa/config.ts`. Keep text contrast at 4.5:1 or more. The screen itself stays white and ink; colors come from the yarn photos. |
+| Photos | `public/sample/`. `{knit}-{color}.webp` 4:5 for each color, `tex-{texture}-{color}.webp` for the knit up close, `look-{color}.webp` 4:5 worn, `still-*.webp` 4:5, each with a small `-s.webp`. `pictureSize` in `items.ts` holds the sizes. Without photos, keep the sample ones that still fit and give the owner the list of what to replace. |
 | Favicon and app icon | `pnpm brand:icons <square picture>` |
-| Share image, sitemap, search listing | The `seo-optimize` skill |
+| Share image | Edit `docs/brand/og.html`, open it at 1200×630 and save the screenshot as `public/og.png` |
 
 Tests and stories read the sample, so they follow these changes. If one fails after the
 change, the sample broke a rule (a link to a missing product, a missing photo, a swatch
@@ -105,7 +114,9 @@ without its option); fix the sample, not the test.
 - What still uses the sample: photos, texts and details the owner did not give.
 - The live shop looks like the one just checked. Give the full admin address and say where things are:
   상품과 SKU → 수정 for photos, options, prices and 상세페이지; 상품과 SKU → 카테고리 관리 for
-  category names and photos; 재고 for stock; 연결 설정 for banners and home sections.
+  category names and photos; 재고 for stock; 연결 설정 for color strips, stories, looks and
+  home sections. Thickness, real width and washing marks: 상품 수정 → 상세페이지 → 실과 세탁.
+  The close-up photo of each color: 상세페이지 → 옵션별 색과 사진.
 - Whatever is still a sample (prices, facts, stock, business details) must be replaced
   before selling. Each detail page says so at the bottom until the owner clears
   "맨 아래 안내".

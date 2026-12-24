@@ -27,9 +27,10 @@ export const domain = model<DomainState>({
     queryFn: (id) => api.find(id),
     seed: (id, { state }: QuerySeedContext<DomainState>) =>
       state.list.data.items.find((product) => product.id === id) ??
-      state.home.data?.collections
-        .flatMap((section) => section.products)
-        .find((product) => product.id === id),
+      [
+        ...(state.home.data?.shelf ?? []),
+        ...(state.home.data?.collections ?? []).flatMap((s) => s.products),
+      ].find((product) => product.id === id),
   }),
   categories: query<CategoryView[]>({
     initialData: [],

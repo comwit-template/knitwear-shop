@@ -1,40 +1,48 @@
 "use client";
 import Link from "next/link";
-import { BannerRail } from "./banner-rail";
-import { useCatalog } from "@/services/app/state/catalog";
+import { useState, type ReactNode } from "react";
+import { storefrontText as text } from "@/lib/ui-text";
+import { LookCard } from "@/services/app/_components/look-card";
 import { ProductCard } from "@/services/app/_components/product-card";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
-import type { ReactNode } from "react";
-export function HomeContent({ newArrivals }: { newArrivals: ReactNode }) {
+import { useCatalog } from "@/services/app/state/catalog";
+import { ColorRow } from "./color-row";
+import { Stories } from "./stories";
+import { Strips } from "./strips";
+
+export function HomeContent({
+  newArrivals,
+  weights,
+}: {
+  newArrivals: ReactNode;
+  weights?: ReactNode;
+}) {
   const home = useCatalog((s) => s.home.suspend()).data;
+  const [open, setOpen] = useState<number | null>(null);
   if (!home) return null;
+  const strip = open === null ? undefined : home.banners[open];
+  const looks = home.looks.slice(0, 8);
   return (
     <main className="shop-home">
-      {home.banners.length > 0 && <BannerRail banners={home.banners} />}
-      {home.categories.length > 0 && (
-        <nav aria-label="상품 카테고리" className="shop-categories">
-          <Link href="/products">전체</Link>
-          {home.categories.map((category) => (
-            <Link key={category.id} href={`/products?category=${category.id}`}>
-              {category.image && (
-                <img
-                  src={category.image.thumb ?? category.image.url}
-                  width={category.image.width}
-                  height={category.image.height}
-                  alt=""
-                />
-              )}
-              {category.name}
-            </Link>
-          ))}
-        </nav>
+      {home.banners.length > 0 && (
+        <Strips strips={home.banners} open={open} onOpen={setOpen} />
       )}
+      {strip && strip.productIds.length > 0 ? (
+        <ColorRow strip={strip} shelf={home.shelf} />
+      ) : (
+        newArrivals
+      )}
+      {weights}
       {home.collections.map((collection, index) => (
-        <section key={collection.title + index} className="shop-section">
+        <section
+          key={collection.title + index}
+          className="tz-section"
+          data-photo={collection.image ? true : undefined}
+        >
           <h2>{collection.title}</h2>
           <ul className="shop-product-grid">
             {collection.image && (
-              <li className="shop-section-photo">
+              <li className="tz-section-photo">
                 <img
                   src={collection.image.url}
                   width={collection.image.width}
@@ -52,7 +60,24 @@ export function HomeContent({ newArrivals }: { newArrivals: ReactNode }) {
           </ul>
         </section>
       ))}
-      {newArrivals}
+      {looks.length > 0 && (
+        <section className="tz-section">
+          <div className="tz-section-head">
+            <h2>{text.looks}</h2>
+            <Link href="/looks" className="tz-link">
+              모두 보기
+            </Link>
+          </div>
+          <ul className="tz-look-wall">
+            {looks.map((look, index) => (
+              <li key={look.image.url + index}>
+                <LookCard look={look} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <Stories stories={home.stories} />
       <ShopFooter />
     </main>
   );

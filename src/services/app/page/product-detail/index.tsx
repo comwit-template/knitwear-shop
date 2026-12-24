@@ -1,9 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
 import { useMobile } from "@comwit/ui";
+import { swatchOf, YARN_WEIGHTS } from "@/lib/commerce";
+import { storefrontText as text } from "@/lib/ui-text";
+import { CareList } from "@/services/app/_components/care-mark";
+import { RealSize } from "@/services/app/_components/real-size";
+import { Gallery } from "./gallery";
 import { Purchase } from "./purchase";
 import { Story } from "./story";
 import { ProductNotFound } from "./not-found";
@@ -22,8 +27,11 @@ export { ProductNotFound } from "./not-found";
 // (섹션 뼈대 fallback) — 상세 본문 선택자에는 detail 만 `.suspend()` 한다.
 export default function ProductDetail({
   productId,
+  color,
 }: {
   productId: string | undefined;
+  /** 처음 골라 둘 색. 이 상품에 없는 색이면 첫 색으로 연다. */
+  color?: string;
 }) {
   const { isMobile } = useMobile();
   const catalog = useCatalog((state) => ({
@@ -31,9 +39,7 @@ export default function ProductDetail({
     detail: state.detail.suspend(productId ?? keepPreviousKey),
     actions: state.actions,
   }));
-  const gallery = useRef<HTMLDivElement>(null);
-  // 옵션을 고르면 관리자에서 연결한 사진을 맨 앞에 둔다.
-  const [chosen, setChosen] = useState<string>();
+  const [chosen, setChosen] = useState(color);
   const product = catalog.detail.data;
   if (productId == null && !product && !catalog.detail.isSuccess) return null;
 
@@ -43,49 +49,60 @@ export default function ProductDetail({
 
   // 이 템플릿의 목록 항목은 곧 상세(같은 presentProduct)라 `isPartial` 동안에도 모든 필드가 있다.
   // 상세에만 있는 필드를 더하면 `catalog.detail.isPartial ? <SectionBones /> : <Section data={product.x} />` 로 가른다.
+  const swatch = swatchOf(product, chosen);
+  const { yarn } = product.detail;
   const purchase = (
     <Purchase
       key={product.id}
       product={product}
       mobile={isMobile}
-      onSelect={(sku) => {
-        const photo = product.detail.swatches.find(
-          ({ value, image }) =>
-            image && sku.options.some((option) => option.value === value),
-        )?.image;
-        if (!photo) return;
-        setChosen(photo);
-        gallery.current?.scrollTo({ left: 0 });
-      }}
+      color={swatch?.value}
+      onColor={setChosen}
     />
   );
-  const images = product.images.toSorted(
-    (a, b) => Number(b.url === chosen) - Number(a.url === chosen),
-  );
+  // 고르지 않은 색의 사진은 빼고, 고른 색을 맨 앞에 둔다. 조직 사진은 입은 사진 앞에 끼운다.
+  const swatches = product.detail.swatches.flatMap(({ image }) => image ?? []);
+  const [first, ...others] = product.images
+    .filter(({ url }) => url === swatch?.image || !swatches.includes(url))
+    .toSorted(
+      (a, b) =>
+        Number(b.url === swatch?.image) - Number(a.url === swatch?.image),
+    );
+  const images = [first, ...others, swatch?.texture].filter((image) => !!image);
   return (
     <main
       aria-busy={catalog.detail.isPartial}
       className="shop-detail"
       data-mobile={isMobile || undefined}
     >
-      <div className="shop-gallery" ref={gallery}>
-        {images.map((image, index) => (
-          <img
-            key={image.url}
-            src={image.url}
-            width={image.width}
-            height={image.height}
-            alt={`${product.name} ${index + 1}`}
-            loading={index === 0 ? "eager" : "lazy"}
-          />
-        ))}
+      <div className="tz-top">
+        <Gallery key={swatch?.value} name={product.name} images={images} />
+        <section className="shop-product-info">
+          <h1>{product.name}</h1>
+          <p className="shop-price">{product.priceLabel}</p>
+          <p className="shop-description">{product.description}</p>
+          {!isMobile && purchase}
+        </section>
       </div>
-      <section className="shop-product-info">
-        <h1>{product.name}</h1>
-        <p className="shop-price">{product.priceLabel}</p>
-        <p className="shop-description">{product.description}</p>
-        {!isMobile && purchase}
-      </section>
+      {yarn && (
+        <section className="tz-yarn" aria-label={text.realSize}>
+          {swatch?.texture && (
+            <RealSize
+              texture={swatch.texture}
+              widthCm={yarn.widthCm}
+              name={`${product.name} ${swatch.value}`}
+            />
+          )}
+          <div className="tz-yarn-info">
+            <h2>{text.realSize}</h2>
+            <p>
+              {YARN_WEIGHTS.find(({ id }) => id === yarn.weight)!.name} 실
+              {yarn.gauge && ` · ${yarn.gauge}`}
+            </p>
+            {yarn.care.length > 0 && <CareList care={yarn.care} />}
+          </div>
+        </section>
+      )}
       <Story detail={product.detail} />
       {isMobile && purchase}
     </main>

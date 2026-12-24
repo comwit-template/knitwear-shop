@@ -148,6 +148,7 @@ export async function save(input: ProductInput, actorId: string) {
     await ensureUploaded(tx, [
       ...input.images,
       ...input.detail.scenes.map((scene) => scene.image),
+      ...input.detail.swatches.flatMap(({ texture }) => texture ?? []),
     ]);
     const data = {
       name: input.name,
@@ -299,8 +300,7 @@ export async function saveCategory(input: CategoryInput, actorId: string) {
           .where(eq(categories.id, id)),
       );
       ensure(rows.length, "카테고리를 찾을 수 없습니다.");
-    } else
-      add(tx.insert(categories).values({ id, ...data, ...stamp() }));
+    } else add(tx.insert(categories).values({ id, ...data, ...stamp() }));
     add(audit(tx, actorId, "category.saved", id));
     return id;
   });
