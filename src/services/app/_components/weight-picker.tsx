@@ -52,7 +52,7 @@ export function WeightPicker({
                   backgroundSize: `calc(${yarn!.widthCm} * var(--tz-cm)) auto`,
                 }}
               />
-              <b>{name}</b>
+              <b>{name} 실</b>
               <span>{text}</span>
             </Link>
           </li>

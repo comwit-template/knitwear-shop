@@ -56,7 +56,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       </ul>
       <dl className="tz-sum">
         <div>
-          <dt>상품</dt>
+          <dt>상품 금액</dt>
           <dd>{order.subtotalLabel}</dd>
         </div>
         <div>
@@ -79,7 +79,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           </div>
         )}
         <div>
-          <dt>모두</dt>
+          <dt>합계</dt>
           <dd>{order.totalLabel}</dd>
         </div>
       </dl>

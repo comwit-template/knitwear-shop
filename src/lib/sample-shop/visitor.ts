@@ -14,7 +14,7 @@ const ORDERS = "sample-shop:orders";
 export const sampleUser: UserAPI = {
   getMe: async () => ({
     id: "sample-shopper",
-    name: "견본 손님",
+    name: "비회원",
     email: "sample@example.com",
     emailVerified: true,
     createdAt: new Date(0),
@@ -115,10 +115,10 @@ export const sampleOrders: CustomerOrdersAPI & {
     const id = `sample-${now.getTime()}`;
     const order: OrderView = {
       id,
-      number: `견본-${String(now.getTime()).slice(-6)}`,
+      number: `테스트-${String(now.getTime()).slice(-6)}`,
       customerEmail: "",
       status: "sample",
-      statusLabel: "견본 주문",
+      statusLabel: "테스트 주문",
       paymentStatus: "sample",
       paymentLabel: "결제 없음",
       fulfillmentStatus: "sample",
@@ -132,12 +132,12 @@ export const sampleOrders: CustomerOrdersAPI & {
       expiresLabel: "",
       subtotalLabel: formatMoney(cart.subtotal),
       shippingFee: cart.shippingFee,
-      shippingLabel: formatMoney(cart.shippingFee),
+      shippingLabel: cart.shippingFee ? formatMoney(cart.shippingFee) : "무료",
       address: {
         name: "",
         phone: "",
         postalCode: "",
-        address: "견본 주문은 배송하지 않아요.",
+        address: "저장하지 않음",
         detail: "",
         memo: "",
       },

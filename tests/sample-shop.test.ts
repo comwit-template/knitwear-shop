@@ -107,8 +107,18 @@ it.each([
     expect((await sampleCart.find()).items).toEqual([]);
     expect(await sampleOrders.find(id)).toMatchObject({
       total: cart.total,
+      statusLabel: "테스트 주문",
       paymentLabel: "결제 없음",
-      items: [{ name: products[0].name, quantity: 2 }],
+      fulfillmentLabel: "배송 없음",
+      payment: null,
+      shipment: null,
+      items: [
+        {
+          name: products[0].name,
+          quantity: 2,
+          optionLabel: cart.items[0].optionLabel,
+        },
+      ],
     });
     await expect(sampleOrders.place()).rejects.toThrow("장바구니");
   },

@@ -3,7 +3,7 @@ export const shopInfo = {
   name: "Teasel",
   /** 검색 결과와 공유 미리보기에 나오는 한 문장. */
   description:
-    "실의 두께와 색으로 고르는 니트. 조직을 실물 크기로 보고 고르세요.",
+    "실 두께와 색상으로 니트를 찾고, 짜임과 사이즈별 실측을 비교해 보세요.",
   company: "티즐",
   owner: "홍길동",
   businessNumber: "000-00-00000",

@@ -208,10 +208,10 @@ export const storefrontText = {
   allProducts: "모든 니트",
   allCategories: "모두",
   categories: "상품 카테고리",
-  searchProducts: "니트 이름으로 찾기",
+  searchProducts: "상품명 검색",
   search: "검색",
   banners: "실 색",
-  seeColor: "이 색으로 고르기",
+  seeColor: "이 색상 니트 보기",
   pages: {
     home: "홈",
     products: "니트",
@@ -225,19 +225,20 @@ export const storefrontText = {
     orders: "주문 내역",
     "order-detail": "주문 상세",
   },
-  empty: "찾는 니트가 없어요.",
+  empty: "조건에 맞는 니트가 없습니다.",
   newArrivals: "모든 니트",
   yarn: "실로 고르기",
-  yarnLead: "두께와 색으로 골라 보세요",
+  yarnLead: "실 두께와 색상으로 찾기",
   realSize: "실물 크기로 보기",
   fitCard:
-    "신용카드를 세워 대고, 이 네모가 카드와 같아질 때까지 아래 막대를 움직여 주세요.",
+    "신용카드를 세로로 대고 아래 막대를 움직여 테두리를 카드 크기에 맞춰 주세요.",
   looks: "룩",
   care: "관리법",
   careNote:
-    "처음 빨기 전에는 옷 안쪽의 세탁 표시를 한 번 더 봐 주세요. 니트는 세탁하면서 크기와 결이 조금 달라질 수 있어요.",
+    "같은 두께라도 소재에 따라 세탁법이 다릅니다. 옷 안쪽의 세탁 표시를 먼저 확인해 주세요. 세탁 후 크기와 결이 조금 달라질 수 있습니다.",
   cart: "장바구니",
   account: "내 계정",
   products: "니트",
-  sampleOrder: "견본 상점이라 실제로 주문되거나 결제되지 않아요.",
+  sampleOrder:
+    "테스트 주문입니다. 실제 주문 접수, 결제, 배송은 진행하지 않습니다.",
 } as const;

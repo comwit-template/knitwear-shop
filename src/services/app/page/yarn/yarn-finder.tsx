@@ -58,11 +58,11 @@ export function YarnFinder({ pick }: { pick: YarnPick }) {
           {[pick.color, weight && `${weight.name} 실`]
             .filter(Boolean)
             .join(" · ") || text.allProducts}{" "}
-          <small>{found.length}벌</small>
+          <small>{found.length}개</small>
         </p>
         {(pick.weight || pick.color) && (
           <Link href="/yarn" replace scroll={false} className="tz-link">
-            처음부터 고르기
+            선택 초기화
           </Link>
         )}
       </div>

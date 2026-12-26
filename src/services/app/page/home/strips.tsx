@@ -66,6 +66,9 @@ export function Strips({
       data-open={open === null ? undefined : true}
       style={{ "--strips": strips.length } as CSSProperties}
     >
+      {strips.every((strip) => strip.openImage) && (
+        <p className="tz-strip-hint">색상을 눌러 착용 사진과 상품 보기</p>
+      )}
       <div className="tz-strips" ref={rail}>
         {strips.map((strip, index) => {
           const name = strip.title || strip.alt;

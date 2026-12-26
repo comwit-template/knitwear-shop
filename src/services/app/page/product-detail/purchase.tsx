@@ -130,6 +130,8 @@ export function Purchase({
                   >
                     {swatch ? (
                       <i style={{ background: swatch.color }} />
+                    ) : out ? (
+                      `${value} 품절`
                     ) : (
                       value
                     )}
@@ -162,10 +164,10 @@ export function Purchase({
             disabled={blocked}
             onClick={() => void submit(false)}
           >
-            장바구니
+            담기
           </Button>
           <Button disabled={blocked} onClick={() => void submit(true)}>
-            {sku && !buyable(sku) ? "품절" : "구매하기"}
+            {sku && !buyable(sku) ? "품절" : "담고 장바구니 보기"}
           </Button>
         </div>
       )}
@@ -200,7 +202,7 @@ export function Purchase({
 function Added() {
   return (
     <p role="status" className="tz-added">
-      담았어요. <Link href="/cart">장바구니 보기</Link>
+      담았습니다. <Link href="/cart">장바구니 보기</Link>
     </p>
   );
 }

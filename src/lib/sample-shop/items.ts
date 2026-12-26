@@ -75,9 +75,6 @@ const TEXTURE = {
   finerib: { weight: "thin", gauge: "12게이지", widthCm: 15 },
 } as const;
 
-/** 혼용률과 원산지는 견본이다. 파는 사람이 확인한 값으로 바꾼다. */
-const TO_CONFIRM = "판매자가 확인해서 적을 자리예요";
-
 const knit = ({
   id,
   texture,
@@ -104,8 +101,14 @@ const knit = ({
   soldOut?: [color: ColorId, size?: string][];
 }): SampleItem => {
   const [places, ...rows] = measures;
+  // 착용 사진은 색상을 바꿔도 같은 한 장을 보여 준다.
+  const wornColor =
+    look === "dress" ? "chestnut" : look === "zip" ? "ink" : look;
   return {
     ...item,
+    description: wornColor
+      ? `${item.description}\n착용 색상 · ${colorOf(wornColor).name}`
+      : item.description,
     id,
     images: [
       ...colors.map((color) => `${id}-${color}.webp`),
@@ -113,7 +116,7 @@ const knit = ({
     ],
     options: [
       { name: "색상", values: colors.map((color) => colorOf(color).name) },
-      ...(sizes ? [{ name: "치수", values: sizes }] : []),
+      ...(sizes ? [{ name: "사이즈", values: sizes }] : []),
     ],
     soldOut: soldOut?.map(([color, size]) =>
       [colorOf(color).name, ...(size ? [size] : [])].join("/"),
@@ -126,17 +129,16 @@ const knit = ({
     })),
     yarn: { ...TEXTURE[texture], care: CARE[TEXTURE[texture].weight] },
     table: {
-      title: "실측",
-      columns: ["", ...places],
+      title: "실측 사이즈 (cm)",
+      columns: ["사이즈", ...places],
       rows: rows.map((row, index) => [
-        sizes?.[index] ?? "한 가지",
+        sizes?.[index] ?? "FREE",
         ...row.map((cm) => `${cm}`),
       ]),
     },
     facts: [
-      ["혼용률", `${fiber} (견본)`],
+      ["혼용률", fiber],
       ["게이지", TEXTURE[texture].gauge],
-      ["원산지", TO_CONFIRM],
     ],
   };
 };
@@ -157,7 +159,7 @@ export const items: SampleItem[] = [
     category: "pullover",
     price: 248000,
     description:
-      "굵은 꽈배기가 앞뒤와 소매까지 이어져요. 셔츠 위에 입어도 품이 넉넉해요.",
+      "앞뒤와 소매에 굵은 꽈배기 무늬를 넣었어요. M 사이즈는 가슴 단면이 57cm로 셔츠 위에 겹쳐 입기 좋아요.",
     texture: "cable",
     colors: ["oat", "moss", "brick"],
     sizes: ["S", "M", "L"],
@@ -172,7 +174,7 @@ export const items: SampleItem[] = [
     category: "pullover",
     price: 198000,
     description:
-      "목을 한 번 접어 입어요. 결을 살짝 세워 손에 닿는 면이 부드러워요.",
+      "울에 알파카를 섞고 표면을 가볍게 빗어 부드러운 결을 살렸어요. 목 부분은 한 번 접어 입는 길이예요.",
     texture: "brushed",
     colors: ["mustard", "chestnut", "slate"],
     sizes: ["S", "M", "L"],
@@ -186,7 +188,7 @@ export const items: SampleItem[] = [
     category: "cardigan",
     price: 268000,
     description:
-      "골이 깊은 카디건이에요. 단추를 다 잠그면 한 벌로, 열면 겉옷으로 입어요.",
+      "굵은 골지가 돋보이는 울 100% 카디건이에요. 단추를 잠가 풀오버처럼 입거나 셔츠 위에 걸쳐 입기 좋아요.",
     texture: "rib",
     colors: ["brick", "chestnut", "fog", "ink"],
     sizes: ["S", "M", "L"],
@@ -213,7 +215,7 @@ export const items: SampleItem[] = [
     category: "pullover",
     price: 128000,
     description:
-      "얇고 매끈해서 어떤 옷 안에 입어도 겹치는 자리가 불룩하지 않아요.",
+      "울에 캐시미어를 섞어 14게이지로 얇게 짰어요. 재킷이나 카디건 안에 받쳐 입기 좋아요.",
     texture: "jersey",
     colors: ["ink", "oat", "brick", "moss"],
     sizes: ["S", "M", "L"],
@@ -232,7 +234,7 @@ export const items: SampleItem[] = [
     category: "cardigan",
     price: 218000,
     description:
-      "짧고 둥근 카디건이에요. 높은 허리선의 바지나 치마와 잘 맞아요.",
+      "밑단이 둥글고 총장이 54~57cm로 짧아 허리선이 높은 바지나 치마와 잘 어울려요.",
     texture: "brushed",
     colors: ["moss", "oat", "ink"],
     sizes: ["S", "M"],
@@ -246,7 +248,7 @@ export const items: SampleItem[] = [
     category: "pullover",
     price: 188000,
     description:
-      "어깨선을 내려 편하게 떨어져요. 가장 자주 손이 갈 기본 니트예요.",
+      "어깨선을 낮게 잡은 라운드넥 니트예요. 울과 알파카의 부드러운 결을 살렸어요.",
     texture: "brushed",
     colors: ["slate", "mustard", "fog", "brick"],
     sizes: ["S", "M", "L"],
@@ -260,7 +262,7 @@ export const items: SampleItem[] = [
     category: "dress-vest",
     price: 148000,
     description:
-      "얇은 니트나 셔츠 위에 겹쳐 입어요. 팔이 가벼워 움직이기 편해요.",
+      "가슴 단면은 S 51cm, M 54cm예요. 얇은 니트나 셔츠 위에 겹쳐 입기 좋아요.",
     texture: "waffle",
     colors: ["fog", "moss", "oat"],
     sizes: ["S", "M"],
@@ -278,7 +280,7 @@ export const items: SampleItem[] = [
     category: "accessory",
     price: 98000,
     description:
-      "한 번만 둘러도 목이 꽉 차요. 양 끝은 술 없이 반듯하게 끝냈어요.",
+      "폭 28cm, 길이 190cm의 울 머플러예요. 양 끝은 술 없이 반듯하게 마감했어요.",
     texture: "rib",
     colors: ["slate", "mustard", "oat", "chestnut"],
     measures: [
@@ -306,7 +308,7 @@ export const items: SampleItem[] = [
     category: "pullover",
     price: 192000,
     description:
-      "지퍼를 끝까지 올리면 목까지 감싸요. 와플 칸마다 공기가 머물러요.",
+      "울과 면을 섞어 와플 무늬로 짰어요. 지퍼를 끝까지 올리면 목까지 감싸요.",
     texture: "waffle",
     colors: ["ink", "slate", "brick"],
     sizes: ["M", "L"],
@@ -332,7 +334,7 @@ export const items: SampleItem[] = [
     category: "dress-vest",
     price: 228000,
     description:
-      "몸을 따라 곧게 떨어지는 긴 원피스예요. 종아리 가운데까지 내려와요.",
+      "가느다란 골지가 세로로 이어지는 일자 원피스예요. 총장은 S 118cm, M 121cm예요.",
     texture: "finerib",
     colors: ["chestnut", "ink"],
     sizes: ["S", "M"],
@@ -345,7 +347,8 @@ export const items: SampleItem[] = [
     name: "케이블 비니",
     category: "accessory",
     price: 58000,
-    description: "단을 깊게 접어 귀까지 덮어요.",
+    description:
+      "굵은 꽈배기 짜임에 깊이는 23cm예요. 접는 폭에 따라 귀를 덮는 길이를 조절할 수 있어요.",
     texture: "cable",
     colors: ["ink", "mustard", "moss"],
     measures: [
@@ -380,14 +383,14 @@ export const banners = yarnColors.map(({ id, name, label, color }, index) => ({
 export const stories = [
   {
     image: "still-teasel.webp",
-    title: "티즐로 결을 세워요",
-    text: "티즐은 니트의 결을 빗던 마른 꽃송이예요. 입은 날에는 솔로 한 번 빗고, 하루는 쉬게 해 주세요.",
+    title: "니트 세탁과 보관",
+    text: "티즐은 니트의 결을 빗는 데 쓰던 마른 꽃송이예요. 솔질이 필요한 니트는 결을 따라 한 방향으로 빗어 주세요.",
     href: "/care",
   },
   {
     image: "still-cones.webp",
-    title: "색은 실에서 골라요",
-    text: "여덟 가지 실로 열네 벌을 떠요. 두께와 색을 먼저 고르면 맞는 니트가 나와요.",
+    title: "실 두께별 짜임 비교",
+    text: "얇은 실부터 두꺼운 실까지 같은 배율로 짜임을 비교하고, 원하는 색의 니트를 찾아보세요.",
     href: "/yarn",
   },
 ];
@@ -427,4 +430,4 @@ export const sections: { title: string; image?: string; items: string[] }[] = [
 ];
 
 export const detailNotice =
-  "견본 상품이에요. 사진은 AI로 만들었고 가격, 혼용률, 실측, 재고는 예시예요. 실제 상품으로 바꿔 주세요.";
+  "평소 잘 맞는 제품과 같은 부위의 길이를 비교해 보세요.";

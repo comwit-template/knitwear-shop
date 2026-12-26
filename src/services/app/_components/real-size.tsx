@@ -7,7 +7,7 @@ import { storefrontText as text } from "@/lib/ui-text";
 import { SCALE_LIMITS, useScreenScale } from "./use-screen-scale";
 
 const ZOOMS = [
-  { value: 1, label: "실제 크기" },
+  { value: 1, label: "실물 크기" },
   { value: 3, label: "3배" },
 ];
 
@@ -47,7 +47,7 @@ export function RealSize({
               src={texture.url}
               width={texture.width}
               height={texture.height}
-              alt={`${name} 조직`}
+              alt={`${name} 짜임`}
               loading="lazy"
             />
           </figure>
@@ -81,7 +81,7 @@ export function RealSize({
                 setFitting(false);
               }}
             >
-              맞췄어요
+              크기 저장
             </Button>
           </>
         ) : (

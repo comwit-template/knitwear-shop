@@ -69,7 +69,7 @@ function CartItems({ userId }: { userId: string }) {
                   src={item.image.thumb ?? item.image.url}
                   width={item.image.width}
                   height={item.image.height}
-                  alt=""
+                  alt={item.name}
                 />
               </Link>
             )}
@@ -79,7 +79,11 @@ function CartItems({ userId }: { userId: string }) {
               </h2>
               <p>{item.optionLabel || "한 가지"}</p>
               {!item.purchasable && (
-                <p className="text-destructive">품절이라 주문할 수 없어요</p>
+                <p className="text-destructive">
+                  {item.available < 1
+                    ? "품절"
+                    : "주문 가능한 수량을 확인해 주세요."}
+                </p>
               )}
               <QuantityStepper
                 label={item.name}
@@ -106,7 +110,7 @@ function CartItems({ userId }: { userId: string }) {
       </ul>
       <dl className="tz-sum">
         <div>
-          <dt>상품</dt>
+          <dt>상품 금액</dt>
           <dd>{formatMoney(cart.subtotal)}</dd>
         </div>
         <div>
@@ -114,17 +118,17 @@ function CartItems({ userId }: { userId: string }) {
           <dd>{cart.shippingFee ? formatMoney(cart.shippingFee) : "무료"}</dd>
         </div>
         <div>
-          <dt>모두</dt>
+          <dt>합계</dt>
           <dd>{cart.totalLabel}</dd>
         </div>
       </dl>
       {state.busy || cart.items.some((item) => !item.purchasable) ? (
         <Button className="tz-wide" disabled>
-          주문하기
+          주문서 보기
         </Button>
       ) : (
         <Button className="tz-wide" asChild>
-          <Link href="/checkout">주문하기</Link>
+          <Link href="/checkout">주문서 보기</Link>
         </Button>
       )}
       {sampleShop && <p className="tz-note">{text.sampleOrder}</p>}

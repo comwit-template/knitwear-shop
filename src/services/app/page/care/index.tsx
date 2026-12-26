@@ -74,7 +74,7 @@ function CareGuide() {
           </section>
         ))
       ) : (
-        <EmptyState title="아직 적은 세탁법이 없어요." />
+        <EmptyState title="등록한 세탁법이 없습니다." />
       )}
       <p className="tz-note">{text.careNote}</p>
       {guides.length > 0 && (

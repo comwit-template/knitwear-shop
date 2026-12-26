@@ -25,8 +25,8 @@ export default function Account() {
             </nav>
             {sampleShop ? (
               <p className="text-body-sm text-soft-foreground">
-                견본 상점이라 로그인 없이 볼 수 있어요. 주문은 이 브라우저에만
-                남아요.
+                최근 테스트 주문 10건까지 이 브라우저에만 보관합니다. 실제
+                결제와 배송은 없습니다.
               </p>
             ) : (
               <Button

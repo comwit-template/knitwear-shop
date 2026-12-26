@@ -20,10 +20,10 @@ export function ColorRow({
     <section className="tz-first" aria-label={`${name} 니트`}>
       <div className="tz-section-head">
         <h2>
-          {name} <small>{products.length}벌</small>
+          {name} <small>{products.length}개</small>
         </h2>
         <Link href={strip.href} className="tz-link">
-          두께도 고르기
+          두께별 니트 보기
         </Link>
       </div>
       <ul className="shop-product-grid" key={name}>

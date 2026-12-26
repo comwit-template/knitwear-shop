@@ -2,9 +2,9 @@ import type { ProductView } from "./types";
 
 /** 실의 두께. 순서대로 화면에 나온다. */
 export const YARN_WEIGHTS = [
-  { id: "thin", name: "얇은", text: "재킷 안에 한 겹 더 입어요" },
-  { id: "mid", name: "보통", text: "한 장만 입어도 되는 날에 꺼내요" },
-  { id: "thick", name: "두꺼운", text: "겉옷 대신 걸치고 나가요" },
+  { id: "thin", name: "얇은", text: "재킷 안에 받쳐 입기 좋은 두께" },
+  { id: "mid", name: "보통", text: "단독으로 입기 좋은 두께" },
+  { id: "thick", name: "두꺼운", text: "굵은 코가 선명한 짜임" },
 ] as const;
 export type YarnWeight = (typeof YARN_WEIGHTS)[number]["id"];
 
@@ -13,15 +13,31 @@ export const CARE_MARKS = [
   {
     id: "hand",
     name: "손세탁",
-    text: "30도 아래 물에 중성세제를 풀고 눌러 빨아요",
+    text: "30°C 미만의 물에 중성세제를 풀고 가볍게 눌러 세탁하세요",
   },
-  { id: "net", name: "세탁망", text: "뒤집어 망에 넣고 울 코스로 돌려요" },
-  { id: "dry", name: "드라이클리닝", text: "첫 세탁은 세탁소에 맡겨요" },
-  { id: "press", name: "비틀지 않기", text: "수건으로 감싸 물기를 눌러 빼요" },
-  { id: "flat", name: "뉘어 말리기", text: "그늘에서 모양을 잡아 펴 둬요" },
-  { id: "steam", name: "스팀", text: "천을 덮고 김만 쐬어 결을 펴요" },
-  { id: "brush", name: "빗기", text: "솔로 결을 따라 한 방향으로 빗어요" },
-  { id: "fold", name: "접어 두기", text: "옷걸이 대신 접어서 서랍에 넣어요" },
+  {
+    id: "net",
+    name: "세탁망",
+    text: "옷을 뒤집어 세탁망에 넣고 울 코스로 세탁하세요",
+  },
+  { id: "dry", name: "드라이클리닝", text: "첫 세탁은 세탁소에 맡기세요" },
+  {
+    id: "press",
+    name: "비틀지 않기",
+    text: "수건으로 감싸 눌러서 물기를 빼세요",
+  },
+  {
+    id: "flat",
+    name: "눕혀 말리기",
+    text: "모양을 잡아 그늘에 평평하게 펴 두세요",
+  },
+  { id: "steam", name: "스팀", text: "천을 덮고 스팀만 쐬어 결을 펴세요" },
+  { id: "brush", name: "빗기", text: "결을 따라 한 방향으로 빗어 주세요" },
+  {
+    id: "fold",
+    name: "접어 두기",
+    text: "옷걸이에 걸지 말고 접어서 보관하세요",
+  },
 ] as const;
 export type CareId = (typeof CARE_MARKS)[number]["id"];
 

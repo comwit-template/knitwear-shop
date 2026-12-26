@@ -20,15 +20,25 @@ export function SampleCheckout() {
     cart: shopper ? s.cart.load(shopper.id) : s.cart,
     cartActions: s.actions,
   }));
-  const { actions, pending } = useCheckout((s) => ({
+  const { actions, pending, error } = useCheckout((s) => ({
     actions: s.actions,
     pending: s.isSaving,
+    error: s.error,
   }));
-  if (!cart.data) return null;
+  if (cart.isError)
+    return (
+      <p role="alert">
+        주문서를 불러오지 못했습니다.{" "}
+        <Link href="/cart" className="tz-link">
+          장바구니로 돌아가기
+        </Link>
+      </p>
+    );
+  if (!cart.data) return <p role="status">주문서를 불러오는 중…</p>;
   if (!cart.data.items.length)
     return (
       <main className="tz-panel">
-        <h1 className="shop-page-title">주문서</h1>
+        <h1 className="shop-page-title">테스트 주문서</h1>
         <div className="shop-empty">
           <p>담은 니트가 없어요.</p>
           <Button asChild>
@@ -42,7 +52,7 @@ export function SampleCheckout() {
       <Link href="/cart" className="tz-link tz-back">
         {text.cart}로 돌아가기
       </Link>
-      <h1 className="shop-page-title">주문서</h1>
+      <h1 className="shop-page-title">테스트 주문서</h1>
       <OrderLines items={cart.data.items} shippingFee={cart.data.shippingFee} />
       <form
         className="tz-form"
@@ -54,8 +64,21 @@ export function SampleCheckout() {
           await cartActions.refresh();
         }}
       >
-        <h2>배송지</h2>
+        <div>
+          <h2>배송지 (선택)</h2>
+          <p className="tz-note">
+            배송지는 비워 두셔도 됩니다. 입력한 정보는 저장하지 않습니다.
+          </p>
+        </div>
         <AddressFields />
+        {error && (
+          <p role="alert" className="text-destructive">
+            {error}
+          </p>
+        )}
+        <p className="tz-note">
+          {text.sampleOrder} 내역은 이 브라우저에만 남습니다.
+        </p>
         <Button
           className="tz-wide"
           type="submit"
@@ -63,11 +86,8 @@ export function SampleCheckout() {
             pending || cart.data.items.some((line) => !line.purchasable)
           }
         >
-          {cart.data.totalLabel} 견본 주문하기
+          {cart.data.totalLabel} 테스트 주문하기
         </Button>
-        <p className="tz-note">
-          {text.sampleOrder} 적은 배송지는 저장하지 않아요.
-        </p>
       </form>
     </main>
   );

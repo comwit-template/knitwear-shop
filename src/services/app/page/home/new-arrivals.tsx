@@ -28,7 +28,7 @@ export function NewArrivals() {
     <section aria-label={text.newArrivals} className="tz-first">
       <div className="tz-section-head">
         <h2>
-          {text.newArrivals} <small>{list.data.total}벌</small>
+          {text.newArrivals} <small>{list.data.total}개</small>
         </h2>
         <Link href="/products" className="tz-link">
           모두 보기
